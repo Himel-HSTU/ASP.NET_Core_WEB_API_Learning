@@ -7,6 +7,7 @@ builder.Services.AddControllers();
 //builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddResponseCaching(); // Add response caching services, which allows the application to cache responses for improved performance and reduced load on the server.
 
 var app = builder.Build();
 
@@ -22,6 +23,8 @@ else
 }
 
 app.UseHttpsRedirection();
+
+app.UseResponseCaching();
 
 app.UseAuthorization();
 

@@ -11,6 +11,7 @@ builder.Services.AddControllers();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
 builder.Services.AddHealthChecks()
     .AddCheck<RandomHealthChecks>("Overall Health Check")
     .AddCheck<DBHealthChecks>("Database Health Check");
@@ -75,3 +76,49 @@ app.Run();
 
 // Xabaril HealthChecks: Checks the health of API and its dependencies, helping detect issues when something goes wrong with api.
 // WatchDog: Works like CCTV for my application, recording user requests and application activity for future debugging when users face issues. Example: If a user reports an issue, I can check the Get,Post,Delete blah blah logs to see what happened and fix it.
+
+
+/* HEALTH CHECKS UI SETUP
+// 1. Install NuGet packages:
+//    - AspNetCore.HealthChecks.SqlServer
+//    - AspNetCore.HealthChecks.UI
+//    - AspNetCore.HealthChecks.UI.Client
+
+// 2. Register health checks (SQL Server connectivity in this example or anything else).
+builder.Services.AddHealthChecks()
+    .AddSqlServer(builder.Configuration.GetConnectionString("Default"));
+    .AddCheck<RandomHealthChecks>("Overall Health Check")
+    .AddCheck<DBHealthChecks>("Database Health Check");
+
+// 3. Register Health Checks UI and configure monitoring interval.
+builder.Services.AddHealthChecksUI(opt =>
+{
+    opt.AddHealthCheckEndpoint("Overall Health Check", "/health");
+    opt.SetEvaluationTimeInSeconds(5); // Check every 5 seconds.
+    opt.SetMinimumSecondsBetweenFailureNotifications(10);
+})
+.AddInMemoryStorage(); // Stores monitoring history in memory (lost on restart).
+
+// 4. Map endpoints after app.Build().
+
+// Health check API endpoint (returns health status in JSON).
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+}).AllowAnonymous();
+
+// Visual Health Checks dashboard.
+app.MapHealthChecksUI().AllowAnonymous();
+
+// 5. Access:
+//    /health          -> Health check API
+//    /healthchecks-ui -> Visual dashboard
+
+// IMPORTANT:
+// If using Authorization FallbackPolicy (authentication required by default),
+// add .AllowAnonymous() to both endpoints to access them without authentication.
+
+// Required namespaces:
+// using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+// using HealthChecks.UI.Client;
+*/
